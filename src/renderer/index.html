@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CaptureKit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:ital,wght@0,400;0,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div class="recording-bar" id="recordingBar">
+    <div class="drag-region"></div>
+
+    <div class="bar-left">
+      <div class="app-brand">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="#E53935" stroke-width="1.8"/>
+          <circle cx="12" cy="12" r="4.5" fill="#E53935"/>
+          <circle cx="12" cy="12" r="7" stroke="#E53935" stroke-width="1" stroke-dasharray="2 2.5" opacity=".45"/>
+        </svg>
+        <span>CaptureKit</span>
+      </div>
+    </div>
+
+    <div class="bar-center">
+      <div class="rec-pill" id="recPill" data-state="idle">
+        <span class="rec-blink" id="recBlink"></span>
+        <span id="recPillLabel">Idle</span>
+      </div>
+      <div class="bar-timer" id="barTimer">00:00</div>
+      <div class="bar-btns">
+        <button class="bar-btn" id="pauseBtn" disabled title="Pause / Resume">
+          <svg id="pauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="none">
+            <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/>
+            <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/>
+          </svg>
+        </button>
+        <button class="bar-btn stop" id="stopBtn" disabled title="Stop Recording">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="4" width="16" height="16" rx="2.5" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="bar-right">
+      <div class="wc">
+        <button class="wc-btn" onclick="window.electronAPI.windowMinimize()">
+          <svg width="10" height="2" viewBox="0 0 10 2"><rect width="10" height="2" rx="1" fill="currentColor"/></svg>
+        </button>
+        <button class="wc-btn" onclick="window.electronAPI.windowMaximize()">
+          <svg width="9" height="9" viewBox="0 0 9 9"><rect x=".5" y=".5" width="8" height="8" rx="1.5" stroke="currentColor" fill="none"/></svg>
+        </button>
+        <button class="wc-btn close" onclick="window.electronAPI.windowClose()">
+          <svg width="9" height="9" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell">
+
+    <aside class="sidebar">
+      <nav>
+        <button class="nav-item active" data-view="record">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>
+          Record
+        </button>
+        <button class="nav-item" data-view="sessions">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Sessions
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Settings
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="s-dot" id="sDot"></div>
+        <span id="sLabel">Idle</span>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <section class="view active" id="view-record">
+
+        <div class="view-header">
+          <h2>Choose Source</h2>
+          <button class="ghost-btn" id="refreshSources">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0 1 15-4.5M20 15a9 9 0 0 1-15 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Refresh
+          </button>
+        </div>
+
+        <div class="sources-grid" id="sourcesGrid">
+          <div class="src-loading"><div class="spin"></div><span>Scanning…</span></div>
+        </div>
+
+        <div class="cards">
+
+          <div class="card">
+            <div class="card-head">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.723v6.554a1 1 0 0 1-1.447.894L15 14M3 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Webcam</span>
+              <label class="tog ml-auto">
+                <input type="checkbox" id="webcamEnabled">
+                <span class="tog-track"><span class="tog-thumb"></span></span>
+              </label>
+            </div>
+            <div class="cam-wrap" id="camWrap">
+              <video id="camVideo" autoplay muted playsinline></video>
+              <div class="cam-off" id="camOff">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" opacity=".25"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.723v6.554a1 1 0 0 1-1.447.894L15 14M3 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z" stroke="currentColor" stroke-width="1.8"/><line x1="3" y1="3" x2="21" y2="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span>Camera off</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z" stroke="currentColor" stroke-width="1.8"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>Audio</span>
+            </div>
+            <div class="audio-list">
+              <div class="audio-row">
+                <div class="audio-label">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="2" y="3" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  System Audio
+                </div>
+                <label class="tog">
+                  <input type="checkbox" id="systemAudioEnabled" checked>
+                  <span class="tog-track"><span class="tog-thumb"></span></span>
+                </label>
+              </div>
+              <div class="audio-row">
+                <div class="audio-label">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z" stroke="currentColor" stroke-width="1.8"/><path d="M19 10v2a7 7 0 0 1-14 0v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  Microphone
+                </div>
+                <label class="tog">
+                  <input type="checkbox" id="micEnabled">
+                  <span class="tog-track"><span class="tog-thumb"></span></span>
+                </label>
+              </div>
+              <div class="audio-row">
+                <div class="audio-label">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+                  Bitrate
+                </div>
+                <select class="mini-sel" id="bitrateSelect">
+                  <option value="2500000">2.5 Mbps</option>
+                  <option value="5000000" selected>5 Mbps</option>
+                  <option value="8000000">8 Mbps</option>
+                  <option value="15000000">15 Mbps</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span>Session</span>
+            </div>
+            <input class="txt-input" id="sessionNameInput" type="text" placeholder="Optional name…" maxlength="40"/>
+            <div class="folder-preview">
+              <div class="fp-row"><span class="fp-icon">📁</span><span class="fp-text">&lt;uuid&gt;/</span></div>
+              <div class="fp-row sub"><span class="fp-icon">🎬</span><span class="fp-text">screen.webm</span></div>
+              <div class="fp-row sub" id="webcamFileRow"><span class="fp-icon">📷</span><span class="fp-text fp-dim">webcam.webm</span></div>
+            </div>
+            <p class="card-hint">Saved to <code>Documents/ScreenRecorder/videos/</code></p>
+          </div>
+
+        </div>
+
+        <div class="start-row">
+          <button class="start-btn" id="startBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+            Start Recording
+          </button>
+          <p class="start-hint" id="startHint">Select a source above to begin</p>
+        </div>
+
+      </section>
+
+      <section class="view" id="view-sessions">
+        <div class="view-header">
+          <h2>Saved Sessions</h2>
+          <button class="ghost-btn" id="refreshSessions">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0 1 15-4.5M20 15a9 9 0 0 1-15 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div id="sessionsList">
+          <div class="empty-state">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" opacity=".15"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+            <p>No sessions yet — start recording!</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="view-header"><h2>Settings</h2></div>
+        <div class="settings-grid">
+          <div class="sgroup">
+            <h3>Export</h3>
+            <div class="srow">
+              <span>Format</span>
+              <select class="mini-sel" id="formatSelect">
+                <option value="webm">WebM</option>
+                <option value="webm-hq">WebM HQ</option>
+              </select>
+            </div>
+            <div class="srow">
+              <span>Save Location</span>
+              <button class="ghost-btn sm" id="changeSaveLocation">Browse…</button>
+            </div>
+            <div class="path-chip" id="savePathDisplay">~/Documents/ScreenRecorder/videos/</div>
+          </div>
+          <div class="sgroup">
+            <h3>About</h3>
+            <div class="about-box">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#E53935" stroke-width="1.8"/><circle cx="12" cy="12" r="4.5" fill="#E53935"/></svg>
+              <p class="ab-name">CaptureKit</p>
+              <p class="ab-ver">v1.0.0</p>
+              <p class="ab-desc">Screen &amp; Webcam Recorder<br/>Built with Electron</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="overlay" id="completeModal">
+    <div class="modal">
+      <div class="modal-ico success">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>Recording Saved</h3>
+      <p id="modalInfo">Session saved successfully.</p>
+      <div class="modal-path" id="modalPath"></div>
+      <div class="modal-files" id="modalFiles"></div>
+      <div class="modal-btns">
+        <button class="ghost-btn" id="modalRenameBtn">✏️ Rename</button>
+        <button class="ghost-btn" id="modalMergeBtn">🎞️ Merge MP4</button>
+        <button class="red-btn" id="modalOpenBtn">Open Folder</button>
+      </div>
+      <button class="m-close" id="modalCloseBtn">×</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="renameModal">
+    <div class="modal sm">
+      <h3>Rename Session</h3>
+      <input class="txt-input" id="renameInput" type="text" placeholder="New name…" maxlength="60"/>
+      <div class="modal-btns">
+        <button class="ghost-btn" id="renameCancelBtn">Cancel</button>
+        <button class="red-btn" id="renameConfirmBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="countdown-overlay" id="countdownOverlay">
+    <div class="countdown-text" id="countdownText">3</div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
