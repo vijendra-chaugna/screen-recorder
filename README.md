@@ -1,4 +1,5 @@
 # CaptureKit
+<img width="1375" height="972" alt="Screenshot 2026-03-24 002353" src="https://github.com/user-attachments/assets/239ce12e-3534-4471-a28e-00ac3dba3376" />
 
 ## Overview
 CaptureKit is a desktop application built with Electron that allows users to view all available screens and windows, select a source, and record their screen. It also provides the ability to optionally record webcam video simultaneously. Each recording session is saved into a uniquely named folder based on a UUID inside a local `videos/` directory.
@@ -28,8 +29,8 @@ Before running this application, ensure you have the following installed:
 ## Installation & Setup
 1. Clone the repository:
    ```bash
-   git clone <your-repository-url>
-   cd capturekit
+   git clone https://github.com/vijendra-chaugna/screen-recorder.git
+   cd screen-recorder
    ```
 
 2. Install dependencies:
