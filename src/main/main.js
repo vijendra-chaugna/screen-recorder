@@ -10,7 +10,7 @@ let webcamOverlayWindow = null;
 let currentSessionId = null;
 let currentSessionPath = null;
 
-// ─── Sessions persistence ───────────────────────────────────────────
+// Sessions persistence 
 function getSessionsFile() {
   const dir = path.join(app.getPath('documents'), 'ScreenRecorder');
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -29,7 +29,7 @@ function saveSessions(sessions) {
   try { fs.writeFileSync(getSessionsFile(), JSON.stringify(sessions, null, 2)); } catch {}
 }
 
-// ─── Main window ─────────────────────────────────────────────────────
+// Main window 
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1100,
@@ -50,7 +50,7 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
 }
 
-// ─── Control Overlay window ──────────────────────────────────────────
+// Control Overlay window 
 function createOverlay() {
   const { width } = screen.getPrimaryDisplay().workAreaSize;
 
@@ -76,7 +76,6 @@ function createOverlay() {
   // EXCLUDE from screen capture
   overlayWindow.setContentProtection(true);
 
-  // Styled specifically to match your "first.jpeg" minimalist gray pill
   const html = `<!DOCTYPE html>
 <html>
 <head>
@@ -135,7 +134,7 @@ function destroyOverlay() {
   }
 }
 
-// ─── Live Webcam Floating Overlay ─────────────────────────────────────
+// Live Webcam Floating Overlay 
 function createWebcamOverlay() {
   if (webcamOverlayWindow) return;
   const { width } = screen.getPrimaryDisplay().workAreaSize;
@@ -143,7 +142,7 @@ function createWebcamOverlay() {
   webcamOverlayWindow = new BrowserWindow({
     width: 320,
     height: 240,
-    x: width - 340, // Top Right positioning
+    x: width - 340, 
     y: 40,
     frame: false,
     transparent: true,
@@ -156,11 +155,8 @@ function createWebcamOverlay() {
     }
   });
 
-  // EXCLUDE webcam preview from the recording
   webcamOverlayWindow.setContentProtection(true);
 
-  // Load from a physical file to bypass Chromium security blocks on data URLs
-  // Make sure webcam.html is in the same folder as index.html
   webcamOverlayWindow.loadFile(path.join(__dirname, '../renderer/webcam.html'));
 
   webcamOverlayWindow.on('closed', () => { webcamOverlayWindow = null; });
@@ -174,12 +170,12 @@ function destroyWebcamOverlay() {
 }
 
 
-// ─── App lifecycle ────────────────────────────────────────────────────
+// App lifecycle 
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 
-// ─── IPC: sources & session ──────────────────────────────────────────
+// IPC: sources & session
 ipcMain.handle('get-sources', async () => {
   const sources = await desktopCapturer.getSources({
     types: ['window', 'screen'],
@@ -232,7 +228,7 @@ ipcMain.handle('rename-session', async (event, { oldPath, newName }) => {
 ipcMain.handle('load-sessions', async () => loadSessions());
 ipcMain.handle('persist-sessions', async (event, sessions) => { saveSessions(sessions); return { success: true }; });
 
-// ─── IPC: ffmpeg merge ────────────────────────────────────────────────
+// IPC: ffmpeg merge
 ipcMain.handle('merge-recordings', async (event, { sessionPath }) => {
   return new Promise((resolve) => {
     const screenFile = path.join(sessionPath, 'screen.webm');
@@ -249,7 +245,6 @@ ipcMain.handle('merge-recordings', async (event, { sessionPath }) => {
     let args;
 
     if (hasWebcam) {
-      // Top-Right placement (W-w-20:20)
       args = [
         '-i', screenFile, '-i', webcamFile,
         '-filter_complex', '[1:v]scale=320:-1[pip];[0:v][pip]overlay=W-w-20:20',
@@ -280,7 +275,7 @@ ipcMain.handle('merge-recordings', async (event, { sessionPath }) => {
   });
 });
 
-// ─── IPC: window controls ─────────────────────────────────────────────
+// IPC: window controls 
 ipcMain.on('window-minimize', () => mainWindow.minimize());
 ipcMain.on('window-maximize', () => { if (mainWindow.isMaximized()) mainWindow.unmaximize(); else mainWindow.maximize(); });
 ipcMain.on('window-close', () => mainWindow.close());
@@ -292,7 +287,7 @@ ipcMain.on('window-restore', () => {
   }
 });
 
-// ─── IPC: overlay controls ────────────────────────────────────────────
+// IPC: overlay controls
 ipcMain.on('overlay-show', () => { if (!overlayWindow || overlayWindow.isDestroyed()) createOverlay(); else overlayWindow.show(); });
 ipcMain.on('overlay-hide', () => destroyOverlay());
 ipcMain.on('webcam-overlay-show', createWebcamOverlay);
